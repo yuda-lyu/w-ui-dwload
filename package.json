@@ -1,9 +1,9 @@
 {
   "name": "w-ui-dwload",
-  "version": "1.0.75",
+  "version": "1.0.76",
   "main": "dist/w-ui-dwload.umd.js",
   "dependencies": {
-    "wsemi": "^1.9.86"
+    "wsemi": "^1.9.87"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.32"
