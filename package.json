@@ -1,12 +1,13 @@
 {
   "name": "w-ui-dwload",
-  "version": "1.0.86",
+  "version": "1.0.87",
+  "description": "於瀏覽器下載DOM圖片、Excel資料與檔案之函數",
   "main": "dist/w-ui-dwload.umd.js",
   "dependencies": {
-    "wsemi": "^1.9.106"
+    "wsemi": "^1.9.107"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.36"
+    "w-package-tools": "^1.1.37"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
@@ -20,7 +21,12 @@
     "package",
     "tool",
     "download",
-    "browser"
+    "browser",
+    "excel",
+    "screenshot",
+    "下載",
+    "匯出Excel",
+    "網頁存圖"
   ],
   "author": "yuda-lyu(semisphere)",
   "license": "MIT"
