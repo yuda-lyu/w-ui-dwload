@@ -1,10 +1,10 @@
 {
   "name": "w-ui-dwload",
-  "version": "1.0.90",
+  "version": "1.0.91",
   "description": "於瀏覽器下載DOM圖片、Excel資料與檔案之函數",
   "main": "dist/w-ui-dwload.umd.js",
   "dependencies": {
-    "wsemi": "^1.9.110"
+    "wsemi": "^1.9.111"
   },
   "devDependencies": {
     "w-package-tools": "^1.1.40"
