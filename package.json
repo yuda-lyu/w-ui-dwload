@@ -1,13 +1,13 @@
 {
   "name": "w-ui-dwload",
-  "version": "1.0.94",
+  "version": "1.0.95",
   "description": "於瀏覽器下載DOM圖片、Excel資料與檔案之函數",
   "main": "dist/w-ui-dwload.umd.js",
   "dependencies": {
-    "wsemi": "^1.9.116"
+    "wsemi": "^1.9.117"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.40"
+    "w-package-tools": "^1.1.41"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
