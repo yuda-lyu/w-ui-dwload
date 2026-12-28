@@ -74,13 +74,15 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>前端UI下載套件</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>前端UI下載套件</p>
+<p>各函數之設定物件只讀一般物件之自有欄位，於呼叫當下讀畢，無效值改用預設；opt.debug為true時提示無效值與未宣告之鍵</p>
+<p>vo內之函數於每次使用時取得，並以持有該函數之物件為this呼叫：直接掛載於vo者為vo，鍵值為路徑(例如'$ui.updateLoading')者為vo.$ui；updateLoading與alert可不提供，其拋錯或非同步拒絕只以console.log顯示，不影響下載</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line22">line 22</a>
+        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line209">line 209</a>
     </li></ul></dd>
     
 
@@ -333,7 +335,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入於vo內掛載顯示loading函數(updateLoading)之鍵值字串，預設'updateLoading'</p></td>
+            <td class="description last"><p>輸入於vo內掛載顯示loading函數(updateLoading)之鍵值字串，預設'updateLoading'；同一實例有多個下載並行時，第一個開始才呼叫updateLoading(true)，最後一個結束才呼叫updateLoading(false)</p></td>
         </tr>
 
     
@@ -413,7 +415,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入當使用下載檔案函數(downloadFileById)時，是否使用stream下載布林值，預設true</p></td>
+            <td class="description last"><p>輸入當使用下載檔案函數(downloadFileById)時，是否使用stream下載布林值，預設true；true時由downloadFileById自行觸發下載，本套件不儲存其回傳內容，false時才由本套件將回傳內容存檔</p></td>
         </tr>
 
     
@@ -453,7 +455,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入當使用下載檔案函數(downloadFileById)時，且非stream下載(useDownloadStream=false)，是否於下載後自動於瀏覽器分頁開啟布林值，預設false</p></td>
+            <td class="description last"><p>輸入當使用下載檔案函數(downloadFileById)時，且非stream下載(useDownloadStream=false)，是否於下載後自動於瀏覽器分頁開啟布林值，預設false；分頁被瀏覽器攔截或無法開啟時，下載仍算成功，另以textErrorBrowserView提示</p></td>
         </tr>
 
     
@@ -493,7 +495,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入當使用下載檔案函數(downloadFileById)時，識別可自動開啟之檔案類型清單陣列，預設['text/plain', 'application/rtf', 'application/json', 'text/csv', 'text/html', 'text/xml', 'application/xml', 'application/pdf', 'image/png', 'image/jpg', 'image/jpeg', 'image/gif', 'image/bmp', 'image/svg+xml', 'image/webp', 'audio/mpeg', 'video/mpeg', 'video/mp4', 'video/webm']；注意：開啟係以 wsemi 之 browserView 建立與本系統同源之 Blob 網址，'text/html'、'image/svg+xml'、'text/xml'、'application/xml'(及 'application/xhtml+xml')等可夾帶腳本之類型，其內含腳本會以本系統之來源執行(可讀本系統之 localStorage、帶 cookie 發請求)；若下載之檔案可能為使用者上傳而未經檢查，應自本清單移除上述類型(改為下載而不開啟)，此由使用端決定</p></td>
+            <td class="description last"><p>輸入當使用下載檔案函數(downloadFileById)時，識別可自動開啟之檔案類型清單陣列，給予空陣列代表全部不開啟，陣列內非字串或空字串者略過，非陣列則使用預設，預設['text/plain', 'application/rtf', 'application/json', 'text/csv', 'text/html', 'text/xml', 'application/xml', 'application/pdf', 'image/png', 'image/jpg', 'image/jpeg', 'image/gif', 'image/bmp', 'image/svg+xml', 'image/webp', 'audio/mpeg', 'video/mpeg', 'video/mp4', 'video/webm']；注意：開啟係以 wsemi 之 browserView 建立與本系統同源之 Blob 網址，'text/html'、'image/svg+xml'、'text/xml'、'application/xml'(及 'application/xhtml+xml')等可夾帶腳本之類型，其內含腳本會以本系統之來源執行(可讀本系統之 localStorage、帶 cookie 發請求)；若下載之檔案可能為使用者上傳而未經檢查，應自本清單移除上述類型(改為下載而不開啟)，此由使用端決定</p></td>
         </tr>
 
     
@@ -574,6 +576,46 @@
             
 
             <td class="description last"><p>輸入提示無法下載數據字串，預設'無法下載數據'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>textErrorBrowserView</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'無法開啟分頁'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入提示檔案已下載但無法於瀏覽器分頁開啟字串，預設'無法開啟分頁'</p></td>
         </tr>
 
     
@@ -694,6 +736,46 @@
             
 
             <td class="description last"><p>輸入提示ltdt非陣列字串，預設'ltdt非陣列'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>textInvalidFunDownloadFileById</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'無下載檔案函數'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入提示vo內沒有下載檔案函數(downloadFileById)字串，預設'無下載檔案函數'</p></td>
         </tr>
 
     
@@ -1017,6 +1099,86 @@
         </tr>
 
     
+
+        <tr>
+            
+                <td class="name"><code>debug</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否提示無效選項與未宣告之鍵布林值，須恰為true才提示，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funLog</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>console.warn</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入接收上述提示之函數，以(msg, info)呼叫，只於opt.debug為true時使用，預設console.warn</p></td>
+        </tr>
+
+    
     </tbody>
 </table>
 
@@ -1094,7 +1256,7 @@
 
     
 
-    <h4 class="name" id=".downloadFile"><span class="type-signature type-signature-async, static">(async, static) </span>downloadFile<span class="signature">(file, setProg, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
+    <h4 class="name" id=".downloadFile"><span class="type-signature type-signature-async, static">(async, static) </span>downloadFile<span class="signature">(file, setProg<span class="signature-attributes">opt</span>, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
 
     
 
@@ -1104,13 +1266,15 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>前端呼叫函數(前後端)下載檔案</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>前端呼叫函數(前後端)下載檔案</p>
+<p>以file.id呼叫vo內之downloadFileById(id, funProg)：opt.useDownloadStream(建立時給予，預設true)為true時由該函數自行觸發下載，為false時須回傳(或以Promise回傳)檔案物件，例如{ fileName, u8a, type }，由本函數檢查檔名、內容與類型(類型僅於useDownloadBrowserView為true時需要)後存檔，任一項無效即不下載並提示失敗</p>
+<p>開始、成功與失敗之提示皆使用同一名稱，於呼叫當下依序取file內opt.keyFileName所指欄位、file.name、file.id之第一個有效者</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line600">line 600</a>
+        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line765">line 765</a>
     </li></ul></dd>
     
 
@@ -1157,7 +1321,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let WUiDwload = window['w-ui-dwload']// console.log(WUiDwload)let file = {    'id': 'id-for-file',}//wuidwlet vo = {    updateLoading: (v)=>{        console.log('updateLoading', v)    },    alert: (v, t)=>{        console.log('alert', v, t)    },    downloadFileById: (fileId)=>{        //記得添加BOM        let u8a = wsemi.str2u8arr(`\ufeff中文測試Plain text, unformatted textText file, a type of computer file opened by most text softwareText string, a sequence of characters manipulated by softwareText message, a short electronic message designed for communication between mobile phone usersText (Chrome app), a text editor for the Google Chrome web browser`)        return {            fileName:'name-for-file',            u8a,            type:'text/plain',        }    },}let wuidw = WUiDwload(vo, {    keyFunDownloadFileById: 'downloadFileById',    keyFunUpdateLoading: 'updateLoading',    keyFunAlert: 'alert',})console.log(wuidw)function dw(){    wuidw.downloadFile(file)}</code></pre>
+    <pre class="prettyprint"><code>let WUiDwload = window['w-ui-dwload']// console.log(WUiDwload)let file = {    'id': 'id-for-file',    'fileName': 'name-for-file.txt',}//wuidwlet vo = {    updateLoading: (v)=>{        console.log('updateLoading', v)    },    alert: (v, t)=>{        console.log('alert', v, t)    },    downloadFileById: (fileId)=>{        //記得添加BOM        let u8a = new TextEncoder().encode(`\ufeff中文測試Plain text, unformatted textText file, a type of computer file opened by most text softwareText string, a sequence of characters manipulated by softwareText message, a short electronic message designed for communication between mobile phone usersText (Chrome app), a text editor for the Google Chrome web browser`)        return {            fileName:'name-for-file.txt',            u8a,            type:'text/plain',        }    },}let wuidw = WUiDwload(vo, {    keyFunDownloadFileById: 'downloadFileById',    keyFunUpdateLoading: 'updateLoading',    keyFunAlert: 'alert',    useDownloadStream: false, //由本套件將downloadFileById回傳之內容存檔})console.log(wuidw)function dw(){    wuidw.downloadFile(file)}//通常由按鈕之點擊事件呼叫dw()</code></pre>
 
 
 
@@ -1220,7 +1384,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入檔案資料物件，至少需有id欄位</p></td>
+            <td class="description last"><p>輸入檔案資料物件，至少需有id欄位，id須為非空字串或有限數字(含0)，原樣交給downloadFileById；可另給fileName欄位供提示使用</p></td>
         </tr>
 
     
@@ -1243,6 +1407,8 @@
             
                 <td class="attributes">
                 
+                    &lt;optional><br>
+                
 
                 
 
@@ -1258,7 +1424,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入下載階段調用提供進度函數，需建構並由按鈕或進度視窗提供</p></td>
+            <td class="description last"><p>輸入下載階段調用提供進度函數，由按鈕或進度視窗提供，可省略；呼叫當下即以setProg(0)通知開始，下載中為進度數字，結束時為setProg(null)，其拋錯或非同步拒絕只以console.log顯示，不影響下載</p></td>
         </tr>
 
     
@@ -1328,6 +1494,46 @@
 
         <tr>
             
+                <td class="name"><code>keyFileName</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>'fileName'</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入檔案名稱之欄位名稱字串，用於downloadFileById回傳之檔案物件(存檔之檔名)與file(提示之名稱)，預設'fileName'</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>timeDelay</code></td>
             
 
@@ -1361,7 +1567,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入當使用updateLoading時，因畫面要渲染loading可能需延遲顯示才能看見動畫，故需給予延遲時間，單位ms，預設500</p></td>
+            <td class="description last"><p>輸入當使用updateLoading時，因畫面要渲染loading可能需延遲顯示才能看見動畫，故需給予延遲時間，須為0至2147483647之整數，單位ms，預設500</p></td>
         </tr>
 
     
@@ -1436,12 +1642,92 @@
             
                 <td class="default">
                 
-                    <code>true</code>
+                    <code>false</code>
                 
                 </td>
             
 
-            <td class="description last"><p>輸入是否使用updateLoading布林值，預設true</p></td>
+            <td class="description last"><p>輸入是否使用updateLoading布林值，因下載進度由setProg呈現，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>debug</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否提示無效選項與未宣告之鍵布林值，須恰為true才提示，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funLog</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>console.warn</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入接收上述提示之函數，以(msg, info)呼叫，只於opt.debug為true時使用，預設console.warn</p></td>
         </tr>
 
     
@@ -1501,7 +1787,7 @@
 
     
 
-    <h4 class="name" id=".downloadLtdt"><span class="type-signature type-signature-async, static">(async, static) </span>downloadLtdt<span class="signature">(ltdt, eleName, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
+    <h4 class="name" id=".downloadLtdt"><span class="type-signature type-signature-async, static">(async, static) </span>downloadLtdt<span class="signature">(ltdt, eleName<span class="signature-attributes">opt</span>, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
 
     
 
@@ -1511,13 +1797,15 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>前端將ltdt數據下載成為Excel檔(*.xlsx)</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>前端將ltdt數據下載成為Excel檔(*.xlsx)</p>
+<p>儲存格之輸出：字串與有限數字為原值；null、undefined與缺少之欄位為空白；布林值為文字'true'、'false'；Date為ISO文字(UTC時間，例如'2026-01-01T00:00:00.000Z')，要顯示本地日期者須先自行轉為字串；物件與陣列為JSON文字；NaN與正負Infinity為同名文字；無效之Date與函數為文字'null'</p>
+<p>各列(淺複本)與表名於呼叫當下讀取，其後改動資料或元素文字不影響下載內容；ltdt為空陣列時下載只有空工作表之檔案；任一列非物件，或全部列皆沒有欄位時，不下載並提示失敗</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line441">line 441</a>
+        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line619">line 619</a>
     </li></ul></dd>
     
 
@@ -1564,7 +1852,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let WUiDwload = window['w-ui-dwload']// console.log(WUiDwload)let ltdt = [    {        "firstName": "John",        "lastName": "Smith",        "sex": "male",        "age(年齡)": 25,    },    {        "firstName": "Worthly",        "lastName": "Bill",        "sex": "female",        "age(年齡)": 22,    },    {        "firstName": "Sandola",        "lastName": "Dell",        "sex": "male",        "age(年齡)": 31,    },]//wuidwlet vo = {    updateLoading: (v)=>{        console.log('updateLoading', v)    },    alert: (v, t)=>{        console.log('alert', v, t)    },    downloadFileById: ()=>{    },}let wuidw = WUiDwload(vo, {    keyFunDownloadFileById: 'downloadFileById',    keyFunUpdateLoading: 'updateLoading',    keyFunAlert: 'alert',})console.log(wuidw)function dw(){    let eleName = document.querySelector('#name')    wuidw.downloadLtdt(ltdt, eleName)    // let name = 'ltdt-name'    // wuidw.downloadLtdt(ltdt, name)}</code></pre>
+    <pre class="prettyprint"><code>//頁面須有: &lt;div id="name">ltdt-name&lt;/div>let WUiDwload = window['w-ui-dwload']// console.log(WUiDwload)let ltdt = [    {        "firstName": "John",        "lastName": "Smith",        "sex": "male",        "age(年齡)": 25,    },    {        "firstName": "Worthly",        "lastName": "Bill",        "sex": "female",        "age(年齡)": 22,    },    {        "firstName": "Sandola",        "lastName": "Dell",        "sex": "male",        "age(年齡)": 31,    },]//wuidwlet vo = {    updateLoading: (v)=>{        console.log('updateLoading', v)    },    alert: (v, t)=>{        console.log('alert', v, t)    },    downloadFileById: ()=>{    },}let wuidw = WUiDwload(vo, {    keyFunDownloadFileById: 'downloadFileById',    keyFunUpdateLoading: 'updateLoading',    keyFunAlert: 'alert',})console.log(wuidw)function dw(){    let eleName = document.querySelector('#name')    wuidw.downloadLtdt(ltdt, eleName)    // let name = 'ltdt-name'    // wuidw.downloadLtdt(ltdt, name)}//通常由按鈕之點擊事件呼叫dw()</code></pre>
 
 
 
@@ -1627,7 +1915,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入數據陣列</p></td>
+            <td class="description last"><p>輸入數據陣列，各元素須為物件</p></td>
         </tr>
 
     
@@ -1653,6 +1941,8 @@
             
                 <td class="attributes">
                 
+                    &lt;optional><br>
+                
 
                 
 
@@ -1666,7 +1956,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入表名所在元素或表名字串</p></td>
+            <td class="description last"><p>輸入表名所在元素或表名字串，不含副檔名，未給、空字串或只有空白時使用opt.defName，表名內不可用於檔名之字元由瀏覽器於存檔時替換</p></td>
         </tr>
 
     
@@ -1809,7 +2099,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入當使用updateLoading時，因畫面要渲染loading可能需延遲顯示才能看見動畫，故需給予延遲時間，單位ms，預設500</p></td>
+            <td class="description last"><p>輸入當使用updateLoading時，因畫面要渲染loading可能需延遲顯示才能看見動畫，故需給予延遲時間，須為0至2147483647之整數，單位ms，預設500</p></td>
         </tr>
 
     
@@ -1933,6 +2223,86 @@
         </tr>
 
     
+
+        <tr>
+            
+                <td class="name"><code>debug</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否提示無效選項與未宣告之鍵布林值，須恰為true才提示，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funLog</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>console.warn</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入接收上述提示之函數，以(msg, info)呼叫，只於opt.debug為true時使用，預設console.warn</p></td>
+        </tr>
+
+    
     </tbody>
 </table>
 
@@ -1989,7 +2359,7 @@
 
     
 
-    <h4 class="name" id=".downloadPic"><span class="type-signature type-signature-async, static">(async, static) </span>downloadPic<span class="signature">(elePic, eleName, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
+    <h4 class="name" id=".downloadPic"><span class="type-signature type-signature-async, static">(async, static) </span>downloadPic<span class="signature">(elePic, eleName<span class="signature-attributes">opt</span>, opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Promise}</span></h4>
 
     
 
@@ -1999,13 +2369,14 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>前端將dom下載成為圖片</p></li></ul></dd>
+    <dd class="tag-description"><ul class="dummy"><li><p>前端將dom下載成為圖片</p>
+<p>元素本身沒有背景(背景色為全透明且無背景圖)時以白色為底，有背景色、漸層或背景圖時依畫面輸出，半透明之背景輸出為半透明；截圖期間會暫時改寫元素之行內背景樣式，完成或失敗後還原</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line265">line 265</a>
+        <a href="WUiDwload.mjs.html">WUiDwload.mjs</a>, <a href="WUiDwload.mjs.html#line486">line 486</a>
     </li></ul></dd>
     
 
@@ -2052,7 +2423,7 @@
 
     <h5 class="h5-examples">Example</h5>
     
-    <pre class="prettyprint"><code>let WUiDwload = window['w-ui-dwload']// console.log(WUiDwload)//wuidwlet vo = {    updateLoading: (v)=>{        console.log('updateLoading', v)    },    alert: (v, t)=>{        console.log('alert', v, t)    },    downloadFileById: ()=>{    },}let wuidw = WUiDwload(vo, {    keyFunDownloadFileById: 'downloadFileById',    keyFunUpdateLoading: 'updateLoading',    keyFunAlert: 'alert',})console.log(wuidw)function dw(){    let eleTar = document.querySelector('#container')    let eleName = document.querySelector('#name')    wuidw.downloadPic(eleTar, eleName)}</code></pre>
+    <pre class="prettyprint"><code>//頁面須有: &lt;div id="name">pic-name&lt;/div>&lt;div id="container">content&lt;/div>let WUiDwload = window['w-ui-dwload']// console.log(WUiDwload)//wuidwlet vo = {    updateLoading: (v)=>{        console.log('updateLoading', v)    },    alert: (v, t)=>{        console.log('alert', v, t)    },    downloadFileById: ()=>{    },}let wuidw = WUiDwload(vo, {    keyFunDownloadFileById: 'downloadFileById',    keyFunUpdateLoading: 'updateLoading',    keyFunAlert: 'alert',})console.log(wuidw)function dw(){    let eleTar = document.querySelector('#container')    let eleName = document.querySelector('#name')    wuidw.downloadPic(eleTar, eleName)}//通常由按鈕之點擊事件呼叫dw()</code></pre>
 
 
 
@@ -2141,6 +2512,8 @@
             
                 <td class="attributes">
                 
+                    &lt;optional><br>
+                
 
                 
 
@@ -2154,7 +2527,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入圖名所在元素或圖名字串</p></td>
+            <td class="description last"><p>輸入圖名所在元素或圖名字串，不含副檔名，未給、空字串或只有空白時使用opt.defName，圖名內不可用於檔名之字元由瀏覽器於存檔時替換</p></td>
         </tr>
 
     
@@ -2257,7 +2630,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入放大比率數字，代表反鋸齒(anti-aliasing)，預設3</p></td>
+            <td class="description last"><p>輸入放大比率數字，須為大於0之有限數字或數字字串，代表反鋸齒(anti-aliasing)，小於1者以1輸出，預設3</p></td>
         </tr>
 
     
@@ -2297,7 +2670,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入當使用updateLoading時，因畫面要渲染loading可能需延遲顯示才能看見動畫，故需給予延遲時間，單位ms，預設500</p></td>
+            <td class="description last"><p>輸入當使用updateLoading時，因畫面要渲染loading可能需延遲顯示才能看見動畫，故需給予延遲時間，須為0至2147483647之整數，單位ms，預設500</p></td>
         </tr>
 
     
@@ -2421,6 +2794,86 @@
         </tr>
 
     
+
+        <tr>
+            
+                <td class="name"><code>debug</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否提示無效選項與未宣告之鍵布林值，須恰為true才提示，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funLog</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>console.warn</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入接收上述提示之函數，以(msg, info)呼叫，只於opt.debug為true時使用，預設console.warn</p></td>
+        </tr>
+
+    
     </tbody>
 </table>
 
@@ -2492,7 +2945,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 07:30:15 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Tue Dec 29 2026 06:35:15 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
