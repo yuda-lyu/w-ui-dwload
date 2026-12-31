@@ -31,8 +31,8 @@ R1–R12 於 2026-12-29 建立(晚於 1.0.101).測試以案號起首命名(例�
 ## R1 三個下載函數不會 reject
 
 - **規則**:回傳之 Promise 於執行結束時 resolve,任何輸入、任何使用端函數之拋錯或拒絕,皆不得使其 reject,亦不得成為未處理之拒絕.會失敗之步驟一律寫於 `core` 內,由 `runCore` 接住,顯示訊息並提示失敗.
-- **盤點**:`runCore\(` 4(定義 1、三個下載函數各 1);`Promise\.reject\(` 12,皆在三個 `core` 內;`await delay\(` 1.
-- **`core` 之外只准**:讀選項、`callers.*`、`readKey`(讀取拋錯視為沒有該欄位)、不會拋錯之判斷.
+- **盤點**:`runCore\(` 4(定義 1、三個下載函數各 1);`Promise\.reject\(` 14,皆在三個 `core` 內;`await delay\(` 1.
+- **`core` 之外只准**:讀選項、`readAtCall`(讀取拋錯者記下,由 `core` 視為失敗)、`callers.*`、`readKey`(讀取拋錯視為沒有該欄位)、不會拋錯之判斷.
 - **測試**:`unit-callbacks` R1-1～R1-3.
 
 ## R2 設定物件於入口一次讀畢
@@ -52,7 +52,7 @@ R1–R12 於 2026-12-29 建立(晚於 1.0.101).測試以案號起首命名(例�
 
 - **規則**:不於建立實例時快取函數,故建立後才掛載或換新者有效.直接掛於 `vo` 者 `this` 為 `vo`(含繼承之方法、名稱含點號者);鍵為路徑(例如 `$ui.updateLoading`)者 `this` 為其上一層物件.
 - **盤點**:`getVoFun\(` 4(定義、`updateLoading`、`alert`、取檔函數);`\bget\(vo,` 2(皆在 `getVoFun` 內).
-- **測試**:`unit-callbacks` R3-1～R3-3;`unit-source` R3-4.
+- **測試**:`unit-callbacks` R3-1～R3-3、R3-5;`unit-source` R3-4.
 
 ## R4 使用端函數各自隔離
 
@@ -84,8 +84,9 @@ R1–R12 於 2026-12-29 建立(晚於 1.0.101).測試以案號起首命名(例�
 ## R7 圖名與表名
 
 - **規則**:字串照用;元素取其文字;`undefined`、`null`、空字串與只有空白者用 `opt.defName`;非元素亦非字串者提示失敗.檔名內不可用之字元由瀏覽器於存檔時替換,本套件不處理.
-- **盤點**:`getName\(` 3(定義、`downloadPic`、`downloadLtdt`).
-- **測試**:`unit-downloadLtdt` R7-1、R7-2;`unit-downloadPic` R7-3、R7-4;`e2e-download` R7-5.
+- **讀取時機**:兩者皆於呼叫當下讀取(`readAtCall`),`timeDelay` 期間改動元素文字不影響檔名;讀取拋錯者不下載並提示失敗.圖片內容不在此限,於延遲之後截取.
+- **盤點**:`getName\(` 3(定義、`downloadPic`、`downloadLtdt`);`readAtCall\(` 3(同左,兩個使用處皆在 `core` 之外).
+- **測試**:`unit-downloadLtdt` R7-1、R7-2、R7-6;`unit-downloadPic` R7-3、R7-4、R7-7;`e2e-download` R7-5.
 
 ## R8 `downloadLtdt` 之資料
 
@@ -95,8 +96,10 @@ R1–R12 於 2026-12-29 建立(晚於 1.0.101).測試以案號起首命名(例�
   3. 列之自有欄位值為 `null` 者輸出空白;只換淺複本,不改輸入資料;巢狀之 `null` 不變.
   4. 其他型別之輸出不改,載於 README〈行為說明〉與 JSDoc.
   5. 各列(淺複本)與表名於呼叫當下讀取,`timeDelay` 期間改動不影響下載內容;讀取拋錯者視為下載失敗.
-- **盤點**:`cleanNull\(` 2(定義,`downloadLtdt` 之入口);`ltdtkeysheads2mat\(` 1(須取狀態,預設於失敗時回空陣列而無從分辨);`downloadExcelFileFromData\(` 1(失敗時 resolve 帶 `error` 之物件,須檢查).
-- **測試**:`unit-downloadLtdt` R8-1～R8-8、R8-10;`e2e-download` R8-9.
+  6. 儲存格之值為物件者(`Date`、一般物件、陣列等)以 wsemi `cloneData` 複製,原始值不經複製;複製拋錯者依第 5 點視為下載失敗.
+  7. 類別實例不複製(`keepInstance: true`):有私有欄位者之複本於轉為文字時拋錯,儲存格會無聲變成空白.此類值(含 `Date` 之子類別)呼叫後改動仍會影響下載內容,載於 README 與 JSDoc.
+- **盤點**:`cleanNull\(` 2(定義,`downloadLtdt` 之入口);`cloneData\(` 1(在 `cleanNull` 內);`ltdtkeysheads2mat\(` 1(須取狀態,預設於失敗時回空陣列而無從分辨);`downloadExcelFileFromData\(` 1(失敗時 resolve 帶 `error` 之物件,須檢查).
+- **測試**:`unit-downloadLtdt` R8-1～R8-8、R8-10～R8-12;`e2e-download` R8-9.
 
 ## R9 `downloadFile` 之檢查與提示
 

@@ -172,6 +172,93 @@ describe('unit-downloadLtdt', function() {
         assert.ok(env.logs.length === 1 && env.logs[0][0] === err)
     })
 
+    //late, 呼叫後於延遲期間改動資料, 回傳工作表內容
+    let late = async (rows, change) => {
+        env.downloads.length = 0
+        let pm = w.downloadLtdt(rows, 'p', { timeDelay: 30 })
+        change()
+        await pm
+        assert.equal(env.downloads.length, 1, JSON.stringify(env.logs.map(String)))
+        let r = await readXlsx(new Uint8Array(await env.downloads[0].blob.arrayBuffer()), { fmt: 'array', valueToString: false })
+        return r[0].data
+    }
+
+    it('R8-11 儲存格為Date、物件、陣列者於呼叫當下取複本: 延遲期間改動其內容(含巢狀)不影響下載內容, 輸入資料不變', async function() {
+        let d = new Date(0)
+        let o = { k: 1, deep: { n: [1] } }
+        let a = [1, { b: 2 }]
+        let rows = [{ d, o, a }]
+        let got = await late(rows, () => {
+            d.setTime(86400000)
+            o.k = 2
+            o.deep.n.push(9)
+            a[1].b = 3
+            a.push('late')
+        })
+        assert.deepEqual(got, [['d', 'o', 'a'], ['1970-01-01T00:00:00.000Z', '{"k":1,"deep":{"n":[1]}}', '[1,{"b":2}]']])
+        assert.ok(rows[0].d === d && rows[0].o === o && rows[0].a === a, '輸入資料仍為原物件')
+    })
+
+    it('R8-12 類別實例不複製: 有私有欄位者之輸出與直接轉文字相同; 複製時拋錯者不下載並提示失敗', async function() {
+        class Money {
+
+            #v
+
+            constructor(v) {
+                this.#v = v
+            }
+
+            add(n) {
+                this.#v += n
+            }
+
+            toJSON() {
+                return this.#v
+            }
+
+        }
+        let m = new Money(5)
+        assert.deepEqual(await sheetOf([{ m, o: { m }, e: 1 }]), [['m', 'o', 'e'], ['5', '{"m":5}', 1]])
+        assert.deepEqual(await late([{ m }], () => m.add(1)), [['m'], ['6']], '不複製者於延遲後才轉為文字')
+
+        env.evs.length = 0
+        env.logs.length = 0
+        env.downloads.length = 0
+        let err = new Error('inner getter')
+        let o = {
+            get x() {
+                throw err
+            }
+        }
+        await w.downloadLtdt([{ a: 1, o }], 'p', nl)
+        assert.deepEqual(env.evs, [['alert', '無法下載數據', { type: 'error' }]])
+        assert.ok(env.logs.length === 1 && env.logs[0][0] === err)
+        assert.equal(env.downloads.length, 0)
+    })
+
+    it('R7-6 表名於呼叫當下讀取: 延遲期間改動元素文字不影響檔名; 讀取拋錯者不下載並提示失敗', async function() {
+        let ele = Object.assign(env.ele(), { innerText: 'old' })
+        env.downloads.length = 0
+        let pm = w.downloadLtdt([{ a: 1 }], ele, { timeDelay: 30 })
+        ele.innerText = 'new'
+        await pm
+        assert.deepEqual(env.downloads.map((d) => d.name), ['old.xlsx'])
+
+        env.evs.length = 0
+        env.logs.length = 0
+        env.downloads.length = 0
+        let err = new Error('innerText')
+        let bad = Object.defineProperty(env.ele(), 'innerText', {
+            get() {
+                throw err
+            }
+        })
+        await w.downloadLtdt([{ a: 1 }], bad, nl)
+        assert.deepEqual(env.evs, [['alert', '無法下載數據', { type: 'error' }]])
+        assert.ok(env.logs.length === 1 && env.logs[0][0] === err)
+        assert.equal(env.downloads.length, 0)
+    })
+
     it('R7-1 表名: 字串照用, 元素取其文字, 未給、空字串或只有空白者用defName', async function() {
         let ele = (innerText) => Object.assign(env.ele(), { innerText })
         for (let [v, want] of [

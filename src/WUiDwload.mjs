@@ -10,6 +10,7 @@ import isbol from 'wsemi/src/isbol.mjs'
 import isobj from 'wsemi/src/isobj.mjs'
 import isu8arr from 'wsemi/src/isu8arr.mjs'
 import isEle from 'wsemi/src/isEle.mjs'
+import cloneData from 'wsemi/src/cloneData.mjs'
 import haskey from 'wsemi/src/haskey.mjs'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import browserView from 'wsemi/src/browserView.mjs'
@@ -81,7 +82,19 @@ function getName(eleName, defName) {
 }
 
 
-//cleanNull, 各列自有欄位值為null者換成空字串(空白儲存格), 只換該列之淺複本而不改輸入資料; 非物件之列原樣交由後續檢查
+//readAtCall, 於呼叫當下讀取輸入, 使延遲期間改動資料或元素文字不影響下載內容; 讀取拋錯者不拋出而記下, 由core視為下載失敗
+function readAtCall(fun) {
+    try {
+        return { ok: true, data: fun() }
+    }
+    catch (err) {
+        return { ok: false, err }
+    }
+}
+
+
+//cleanNull, 各列自有欄位值為null者換成空字串(空白儲存格), 值為物件者(Date、一般物件、陣列等)換成其複本, 只換該列之淺複本而不改輸入資料; 非物件之列原樣交由後續檢查
+//  類別實例不複製而為原物件: 其複本沒有私有欄位, 轉為文字時會得到空白
 function cleanNull(ltdt) {
     return Array.from(ltdt, (row) => {
         if (!isobj(row)) {
@@ -91,6 +104,9 @@ function cleanNull(ltdt) {
         for (let k of Object.keys(r)) {
             if (r[k] === null) {
                 r[k] = ''
+            }
+            else if (typeof r[k] === 'object') {
+                r[k] = cloneData(r[k], { keepInstance: true })
             }
         }
         return r
@@ -436,6 +452,8 @@ function WUiDwload(vo, opt = {}) {
      *
      * 元素本身沒有背景(背景色為全透明且無背景圖)時以白色為底，有背景色、漸層或背景圖時依畫面輸出，半透明之背景輸出為半透明；截圖期間會暫時改寫元素之行內背景樣式，完成或失敗後還原
      *
+     * 圖名於呼叫當下讀取，其後改動元素文字不影響檔名；圖片內容則於opt.timeDelay之後截取
+     *
      * @memberOf w-ui-dwload
      * @param {HTMLElement} elePic 輸入圖片所在元素
      * @param {HTMLElement|String} [eleName] 輸入圖名所在元素或圖名字串，不含副檔名，未給、空字串或只有空白時使用opt.defName，圖名內不可用於檔名之字元由瀏覽器於存檔時替換
@@ -506,6 +524,9 @@ function WUiDwload(vo, opt = {}) {
         //callers
         let callers = genCallers()
 
+        //r, 圖名於呼叫當下讀取
+        let r = readAtCall(() => getName(eleName, defName))
+
         async function core() {
 
             //check
@@ -513,8 +534,13 @@ function WUiDwload(vo, opt = {}) {
                 return Promise.reject(textInvalidElePic)
             }
 
+            //check
+            if (!r.ok) {
+                return Promise.reject(r.err)
+            }
+
             //name
-            let name = getName(eleName, defName)
+            let name = r.data
 
             //check
             if (name === null) {
@@ -545,7 +571,7 @@ function WUiDwload(vo, opt = {}) {
      *
      * 儲存格之輸出：字串與有限數字為原值；null、undefined與缺少之欄位為空白；布林值為文字'true'、'false'；Date為ISO文字(UTC時間，例如'2026-01-01T00:00:00.000Z')，要顯示本地日期者須先自行轉為字串；物件與陣列為JSON文字；NaN與正負Infinity為同名文字；無效之Date與函數為文字'null'
      *
-     * 各列(淺複本)與表名於呼叫當下讀取，其後改動資料或元素文字不影響下載內容；ltdt為空陣列時下載只有空工作表之檔案；任一列非物件，或全部列皆沒有欄位時，不下載並提示失敗
+     * 各列與表名於呼叫當下讀取，儲存格為Date、物件或陣列者取其複本，其後改動資料或元素文字不影響下載內容；例外為類別實例(Date之子類別亦是)，不複製而於opt.timeDelay之後才轉為文字；儲存格之內容無法複製(例如內有讀取即拋錯之欄位)時，不下載並提示失敗；ltdt為空陣列時下載只有空工作表之檔案；任一列非物件，或全部列皆沒有欄位時，不下載並提示失敗
      *
      * @memberOf w-ui-dwload
      * @param {Array} ltdt 輸入數據陣列，各元素須為物件
@@ -639,26 +665,21 @@ function WUiDwload(vo, opt = {}) {
         //callers
         let callers = genCallers()
 
-        //rows, name, 於呼叫當下讀取, 延遲期間改動資料或元素文字不影響下載內容; 讀取拋錯者於core內視為下載失敗
-        let rows = null
-        let name = null
-        let errRead = null
-        try {
-            if (isarr(ltdt)) {
-                rows = cleanNull(ltdt)
-            }
-            name = getName(eleName, defName)
-        }
-        catch (err) {
-            errRead = err
-        }
+        //rin, 各列與表名於呼叫當下讀取
+        let rin = readAtCall(() => {
+            let rows = isarr(ltdt) ? cleanNull(ltdt) : null
+            return { rows, name: getName(eleName, defName) }
+        })
 
         async function core() {
 
             //check
-            if (errRead !== null) {
-                return Promise.reject(errRead)
+            if (!rin.ok) {
+                return Promise.reject(rin.err)
             }
+
+            //rows, name
+            let { rows, name } = rin.data
 
             //check
             if (rows === null) {

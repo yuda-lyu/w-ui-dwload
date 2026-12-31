@@ -265,6 +265,30 @@ describe('unit-callbacks', function() {
         assert.deepEqual(env.evs, [['a1', '無法下載數據'], ['loading', true], ['a2', '無法下載數據'], ['loading2', false]])
     })
 
+    it('R3-5 取檔函數於呼叫當下自vo取得, 建立後才掛載或換新者有效, 移除者提示失敗', async function() {
+        let vo = {}
+        let w = WUiDwload(vo)
+        let gets = []
+        vo.alert = (m) => env.evs.push(m)
+        await w.downloadFile({ id: 'x' })
+        assert.deepEqual(env.evs, ['開始下載檔案: x', '下載檔案失敗: x'], '前提: 尚未掛載')
+        vo.downloadFileById = (id) => {
+            gets.push(['f1', id])
+        }
+        env.evs.length = 0
+        await w.downloadFile({ id: 'x' })
+        assert.deepEqual([gets, env.evs], [[['f1', 'x']], ['開始下載檔案: x']], 'stream下載(預設)不提示成功')
+        vo.downloadFileById = (id) => {
+            gets.push(['f2', id])
+        }
+        await w.downloadFile({ id: 'y' })
+        assert.deepEqual(gets, [['f1', 'x'], ['f2', 'y']])
+        delete vo.downloadFileById
+        env.evs.length = 0
+        await w.downloadFile({ id: 'z' })
+        assert.deepEqual([gets.length, env.evs], [2, ['開始下載檔案: z', '下載檔案失敗: z']])
+    })
+
     it('R5-1 單一下載之次序: setProg(0)最先, 其後開始提示、loading、下載、結果提示、setProg(null)、loading結束', async function() {
         let vo = mkVo({
             downloadFileById: (id, funProg) => {

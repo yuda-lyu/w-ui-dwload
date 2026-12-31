@@ -239,6 +239,33 @@ describe('unit-downloadPic', function() {
         assert.deepEqual(env.logs, [])
     })
 
+    it('R7-7 圖名於呼叫當下讀取: 延遲期間改動元素文字不影響檔名; 讀取拋錯者不截圖並提示失敗, elePic非元素者仍以其為原因', async function() {
+        let ele = Object.assign(env.ele(), { innerText: 'old' })
+        env.downloads.length = 0
+        let pm = w.downloadPic(env.ele(), ele, { timeDelay: 30 })
+        ele.innerText = 'new'
+        await pm
+        assert.deepEqual(env.downloads.map((d) => d.name), ['old.png'])
+
+        let err = new Error('innerText')
+        let bad = Object.defineProperty(env.ele(), 'innerText', {
+            get() {
+                throw err
+            }
+        })
+        let e = env.ele(null)
+        env.downloads.length = 0
+        for (let [elePic, reason] of [[e, err], ['#id', 'elePic非元素']]) {
+            env.evs.length = 0
+            env.logs.length = 0
+            await w.downloadPic(elePic, bad, nl)
+            assert.deepEqual(env.evs, [['alert', '無法下載圖片', { type: 'error' }]])
+            assert.ok(env.logs.length === 1 && env.logs[0][0] === reason)
+        }
+        assert.equal(env.downloads.length, 0)
+        assert.equal(e.hasAttribute('style'), false)
+    })
+
     it('R7-4 elePic非元素、圖名非元素亦非字串: 不改動元素也不截圖, 提示失敗', async function() {
         let e = env.ele(null)
         for (let [ele, name, reason] of [

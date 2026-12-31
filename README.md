@@ -100,7 +100,7 @@ wuidw.downloadFile({ id: 'id-for-file' }, (prog) => {
 - `vo` 內之函數於每次使用時取得,以持有該函數之物件為 `this` 呼叫;`updateLoading`、`alert`、`setProg` 可不提供,其拋錯或非同步拒絕只以 `console.log` 顯示,不影響下載。
 - 同一實例有多個下載並行時,第一個開始才呼叫 `updateLoading(true)`,最後一個結束才呼叫 `updateLoading(false)`。
 - 設定物件只讀一般物件之自有欄位,無效值改用預設;給 `opt.debug` 為 `true` 可提示無效值與未宣告之鍵。
-- 圖名或表名未給、為空字串或只有空白時使用 `opt.defName`;檔名內不可用之字元(例如 `/`、`:`)由瀏覽器於存檔時替換。
+- 圖名或表名於呼叫當下讀取,`timeDelay` 期間改動元素文字不影響檔名;未給、為空字串或只有空白時使用 `opt.defName`;檔名內不可用之字元(例如 `/`、`:`)由瀏覽器於存檔時替換。
 
 ### downloadPic
 
@@ -123,6 +123,8 @@ wuidw.downloadFile({ id: 'id-for-file' }, (prog) => {
 
 空陣列會下載只有空工作表之檔案;任一列非物件,或全部列皆沒有欄位時,不下載並提示失敗。
 
+各列於呼叫當下讀取,儲存格為 `Date`、物件或陣列者取其複本,`timeDelay` 期間改動不影響下載內容。例外為類別實例(含 `Date` 之子類別):不複製,於 `timeDelay` 之後才轉為文字。
+
 ### downloadFile
 
 - `file.id` 須為非空字串或有限數字(含 `0`),原樣交給取檔函數。
@@ -131,6 +133,11 @@ wuidw.downloadFile({ id: 'id-for-file' }, (prog) => {
 - `useDownloadBrowserView: true` 時,類型在 `browserViewTypes` 內者存檔後另於分頁開啟,`browserViewTypes: []` 代表全部不開啟;分頁被瀏覽器攔截或無法開啟時,下載仍算成功,另提示「無法開啟分頁」(`textErrorBrowserView`)。
 
 ## Breaking changes
+
+晚於 1.0.102 之版本:
+
+- **`downloadLtdt` 之儲存格為 `Date`、物件或陣列者,於呼叫當下取其複本**:呼叫後改動其內容,不影響下載內容。類別實例(含 `Date` 之子類別)不複製,呼叫後不可改動。儲存格之內容無法複製(例如內有讀取即拋錯之欄位)時,不下載並提示失敗;請先移除該欄位或改為文字。
+- **`downloadPic` 於呼叫當下讀取圖名**:呼叫後改動元素文字,不影響檔名。需要改動後之文字者,請先改好再呼叫。
 
 晚於 1.0.101 之版本:
 
